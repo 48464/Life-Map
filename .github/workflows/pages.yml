@@ -20,13 +20,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip all parts into one site folder
         run: |
+          set -e
           mkdir -p build
-          for z in parts/*.zip; do unzip -q -o "$z" -d build; done
+          # every part first, in a fixed order; part99 always goes last so its files win
+          for z in $(ls parts/*.zip | LC_ALL=C sort | grep -v 'parts/part99-'); do unzip -q -o "$z" -d build; done
+          for z in parts/part99-*.zip; do [ -f "$z" ] && unzip -q -o "$z" -d build; done
           test -f build/life-map/index.html
-          echo "Mushaf pages: $(ls build/life-map/mushaf/QPC1 | wc -l)  Fonts: $(ls build/life-map/fonts/QPC1 | wc -l)"
-          ls build/life-map/mushaf/QPC1 | head -5
-          ls build/life-map/fonts/QPC1 | head -3
-          grep -rhoE "mushaf/.{0,50}" build/life-map --include=*.html --include=*.js | head -8
+          # the Quran code must be gone from the shipped app
+          if grep -q "window.MQ=" build/life-map/index.html; then echo "Old Quran code is still in index.html"; exit 1; fi
+          echo "index.html: $(wc -c < build/life-map/index.html) bytes"
+          grep -o "lifemap-v[0-9]*" build/life-map/sw.js | head -1
+          du -sh build/life-map
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
