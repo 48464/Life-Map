@@ -28,6 +28,16 @@ jobs:
           test -f build/life-map/index.html
           # the Quran code must be gone from the shipped app
           if grep -q "window.MQ=" build/life-map/index.html; then echo "Old Quran code is still in index.html"; exit 1; fi
+          # the new Quran module and its data must all be present
+          test -f build/life-map/quran/quran.js
+          test -f build/life-map/quran/meta.json
+          test -f build/life-map/quran/fonts/amiri-quran.woff2
+          echo "Quran surah files: $(ls build/life-map/quran/s | wc -l) (expect 114)"
+          echo "Quran page files: $(ls build/life-map/quran/p | wc -l) (expect 604)"
+          echo "Quran fonts: $(ls build/life-map/quran/fonts/QPC1 | wc -l) (expect 605)"
+          test "$(ls build/life-map/quran/s | wc -l)" = 114
+          test "$(ls build/life-map/quran/p | wc -l)" = 604
+          test "$(ls build/life-map/quran/fonts/QPC1 | wc -l)" = 605
           echo "index.html: $(wc -c < build/life-map/index.html) bytes"
           grep -o "lifemap-v[0-9]*" build/life-map/sw.js | head -1
           du -sh build/life-map
